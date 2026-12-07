@@ -5,6 +5,7 @@ import { NavArrowRight, Page } from "iconoir-react";
 import { ComponentType, StartedContract } from "@/data/interface";
 import { KindPill } from "@/components/component";
 import { ContractTermsBadge } from "@/components/contract/ContractTermsBadge";
+import { CurrentProductsSection } from "@/components/product/CurrentProductsSection";
 import { kindFamily, kindLabel } from "@/data/utils/recipes";
 import {
   deadlineLabel,
@@ -127,7 +128,7 @@ const MissionCard: FC<{ contract: StartedContract }> = ({
 
 /**
  * Colonne de droite de l'Accueil : les contrats signés, du plus pressé au
- * moins pressé, pour livrer sans quitter le studio.
+ * moins pressé, puis les produits actifs, pour agir sans quitter le studio.
  */
 export const CurrentContractsPanel: FC = (): ReactElement => {
   const taskList = useAppSelector((state) => state.task.taskList);
@@ -140,7 +141,7 @@ export const CurrentContractsPanel: FC = (): ReactElement => {
 
   return (
     <aside
-      aria-label="Contrats en cours"
+      aria-label="Contrats et produits"
       className="toy-frame flex min-h-0 flex-col"
     >
       <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
@@ -183,6 +184,9 @@ export const CurrentContractsPanel: FC = (): ReactElement => {
         ) : (
           sorted.map((c) => <MissionCard key={c.id} contract={c} />)
         )}
+        <div className="mt-2 border-t-2 border-base-content/15 pt-3">
+          <CurrentProductsSection />
+        </div>
       </div>
     </aside>
   );

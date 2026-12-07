@@ -1,5 +1,6 @@
 import { SectionTabs } from "@/components/layout/SectionTabs";
 import { ReactElement, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Archive,
   CheckCircle,
@@ -818,7 +819,11 @@ export const ProductPage: React.FC = (): ReactElement => {
   const diffuse = useDiffuseUsers();
   const techWatch = useFounderSkill("tech_watch");
   const [creating, setCreating] = useState(false);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Un produit cliqué ailleurs (colonne de l'Accueil) arrive déjà sélectionné.
+  const location = useLocation();
+  const [selectedId, setSelectedId] = useState<number | null>(
+    (location.state as { productId?: number } | null)?.productId ?? null,
+  );
   // Juste après une création : afficher le nouveau produit (dernier créé).
   const [openNewest, setOpenNewest] = useState(false);
 
