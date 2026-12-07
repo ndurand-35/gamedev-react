@@ -265,6 +265,14 @@ const NewGamePage: React.FC = () => {
 
   const charges = getBuildingMonthlyCharges(STARTER_BUILDING);
 
+  // Deux étapes : le fondateur (nom, profil), puis son apparence. Le
+  // formulaire reste le même : revenir en arrière ne perd rien.
+  const [step, setStep] = useState<1 | 2>(1);
+  const goToStep = (next: 1 | 2) => {
+    setStep(next);
+    window.scrollTo({ top: 0 });
+  };
+
   return (
     <div className="min-h-screen px-4 py-6 sm:py-10">
       <div className="mx-auto flex max-w-4xl flex-col gap-3">
@@ -278,12 +286,36 @@ const NewGamePage: React.FC = () => {
           onSubmit={(e) => {
             e.preventDefault();
             e.stopPropagation();
+            if (step === 1) {
+              // Première étape : on passe à l'apparence (le bouton reste
+              // désactivé tant que prénom et nom manquent).
+              const { firstName, lastName } = form.state.values;
+              if (firstName.trim() && lastName.trim()) goToStep(2);
+              return;
+            }
             form.handleSubmit();
           }}
         >
           <div className="card-body gap-6">
-            <h1 className="text-2xl font-semibold">Nouvelle partie</h1>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h1 className="text-2xl font-semibold">Nouvelle partie</h1>
+              <ol className="steps text-sm" aria-label="Étapes">
+                <li
+                  className="step step-primary"
+                  aria-current={step === 1 ? "step" : undefined}
+                >
+                  Fondateur
+                </li>
+                <li
+                  className={"step" + (step === 2 ? " step-primary" : "")}
+                  aria-current={step === 2 ? "step" : undefined}
+                >
+                  Apparence
+                </li>
+              </ol>
+            </div>
 
+            {step === 1 && (
             <div className="grid gap-6 md:grid-cols-[1fr_1.5fr]">
               <section className="flex flex-col gap-3">
                 <h2 className="text-lg font-semibold">Le fondateur</h2>
@@ -394,11 +426,13 @@ const NewGamePage: React.FC = () => {
                 )}
               />
             </div>
+            )}
 
+            {step === 2 && (
             <form.Field
               name="avatar"
               children={(field) => (
-                <section className="flex flex-col gap-4 border-t-2 border-dashed border-base-content/15 pt-5 sm:flex-row sm:items-start sm:gap-8">
+                <section className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-8">
                   <div className="flex flex-col items-center gap-2 sm:sticky sm:top-6">
                     <h2 className="self-start font-display text-lg font-semibold">
                       Apparence
@@ -409,14 +443,19 @@ const NewGamePage: React.FC = () => {
                         lastName: state.values.lastName,
                       })}
                       children={(names) => (
-                        <EmployeAvatar
-                          employe={{
-                            ...names,
-                            personType: PersonType.PROD,
-                            avatar: field.state.value,
-                          }}
-                          size={136}
-                        />
+                        <>
+                          <EmployeAvatar
+                            employe={{
+                              ...names,
+                              personType: PersonType.PROD,
+                              avatar: field.state.value,
+                            }}
+                            size={136}
+                          />
+                          <p className="font-medium">
+                            {`${names.firstName.trim()} ${names.lastName.trim()}`}
+                          </p>
+                        </>
                       )}
                     />
                   </div>
@@ -429,6 +468,7 @@ const NewGamePage: React.FC = () => {
                 </section>
               )}
             />
+            )}
 
             <footer className="flex flex-col gap-4 border-t border-base-300 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
@@ -457,13 +497,27 @@ const NewGamePage: React.FC = () => {
                   isSubmitting: state.isSubmitting,
                 })}
                 children={({ ready, isSubmitting }) => (
-                  <div className="flex flex-col items-stretch gap-1 sm:items-end">
+                  <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
+                    {step === 2 && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost gap-1"
+                        onClick={() => goToStep(1)}
+                      >
+                        <ArrowLeft width={16} height={16} />
+                        Retour
+                      </button>
+                    )}
                     <button
                       type="submit"
                       disabled={!ready || isSubmitting}
                       className="btn btn-primary"
                     >
-                      {isSubmitting ? "…" : "Commencer la partie"}
+                      {step === 1
+                        ? "Suivant : l'apparence"
+                        : isSubmitting
+                          ? "…"
+                          : "Commencer la partie"}
                     </button>
                   </div>
                 )}
