@@ -18,6 +18,7 @@ import { INACTIVE_TUTORIAL } from "@/data/redux/tutorialSlice";
 import { rescaleStateStats } from "@/data/utils/statScale";
 import { rescaleStateGrain } from "@/data/utils/componentGrain";
 import { migrateToComponentKinds } from "@/data/utils/componentKinds";
+import { migrateToAudience } from "@/data/utils/audienceMigration";
 
 // --- Constantes ------------------------------------------------------------
 
@@ -46,7 +47,9 @@ export const GAME_VERSION = "0.0.0";
 // 12 : composants à recettes (`kind`), sans qualité ; postes et réservations.
 // 13 : produits à audience (utilisateurs, modèle économique, prix) — sans
 //      conversion : les parties antérieures sont incompatibles.
-export const SAVE_SCHEMA_VERSION = 13;
+// 14 : répare les slots 13 écrits depuis une partie reprise sans modèle
+//      économique.
+export const SAVE_SCHEMA_VERSION = 14;
 
 /**
  * Plus ancienne version de schéma que le jeu sait encore charger. En dessous,
@@ -251,6 +254,8 @@ export const migrations: Record<
   // 11 → 12 : composants à recettes. Le stock passe aux pièces de base, la
   // qualité disparaît ; les exigences en cours sont gardées en pièces de base.
   11: (state) => migrateToComponentKinds(state),
+  // 13 → 14 : produits restés sans modèle économique.
+  13: (state) => migrateToAudience(state),
 };
 
 /**
